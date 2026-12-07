@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Perpustakaan - CRUD Buku</title>
+    <style>
+        :root {
+            --bg: #f4f8fc;
+            --card: #ffffff;
+            --text: #1e3246;
+            --muted: #5c768d;
+            --primary: #3b82c4;
+            --primary-dark: #28639c;
+            --soft-pink: #e6f1fb;
+            --border: #cfe2f3;
+            --danger: #c93b5b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 28px 16px; }
+        .container { max-width: 980px; margin: 0 auto; }
+        .header {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 20px 24px;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 18px;
+        }
+        .header h1 { font-size: 22px; color: var(--text); }
+        .header p { font-size: 13px; color: var(--muted); margin-top: 4px; }
+        .btn {
+            display: inline-block;
+            padding: 9px 15px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-edit { background: var(--soft-pink); color: var(--primary-dark); border: 1px solid var(--border); }
+        .btn-delete { background: #ffe9ee; color: var(--danger); border: 1px solid #f7c5d0; }
+        .alert {
+            background: var(--soft-pink);
+            border: 1px solid var(--border);
+            color: var(--primary-dark);
+            padding: 11px 16px;
+            border-radius: 10px;
+            margin-bottom: 16px;
+            font-size: 14px;
+        }
+        .toolbar {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .toolbar input {
+            flex: 1;
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text);
+            font-size: 14px;
+        }
+        .card-table {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            overflow-x: auto;
+        }
+        table { width: 100%; border-collapse: collapse; min-width: 680px; }
+        th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+        th { background: var(--soft-pink); color: var(--text); font-weight: 700; }
+        tr:last-child td { border-bottom: none; }
+        .thumb { width: 44px; height: 60px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
+        .no-img {
+            width: 44px; height: 60px; border-radius: 6px;
+            background: var(--soft-pink); color: var(--muted);
+            display: inline-flex; align-items: center; justify-content: center;
+            font-size: 11px; border: 1px solid var(--border);
+        }
+        .badge-stok {
+            background: var(--soft-pink);
+            color: var(--primary-dark);
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .aksi { display: flex; gap: 8px; flex-wrap: wrap; }
+        .empty { text-align: center; padding: 28px; color: var(--muted); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div>
+                <h1>Koleksi Buku Perpustakaan</h1>
+                <p>Kelola data buku: tambah buku baru, lihat koleksi, perbarui stok/edisi, dan hapus buku.</p>
+            </div>
+            <a href="crud/form.php" class="btn btn-primary">+ Tambah Buku Baru</a>
+        </div>
+
+        <?php if (!empty($pesanStatus)): ?>
+            <div class="alert"><?= htmlspecialchars($pesanStatus) ?></div>
+        <?php endif; ?>
+
+        <form method="GET" action="index.php" class="toolbar">
+            <input type="text" name="q" value="<?= htmlspecialchars($keyword) ?>" placeholder="Cari judul, penulis, atau edisi buku...">
+            <button type="submit" class="btn btn-primary">Cari</button>
+            <?php if ($keyword !== ""): ?>
+                <a href="index.php" class="btn btn-edit">Reset</a>
+            <?php endif; ?>
+        </form>
+
+        <div class="card-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>No</th>
+                        <th>Sampul</th>
+                        <th>Judul Buku</th>
+                        <th>Penulis</th>
+                        <th>Edisi</th>
+                        <th>Stok</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (count($daftarBuku) === 0): ?>
+                        <tr>
+                            <td colspan="7" class="empty">Belum ada data buku yang sesuai.</td>
+                        </tr>
+                    <?php else: ?>
+                        <?php foreach ($daftarBuku as $index => $item): ?>
+                            <tr>
+                                <td><?= $index + 1 ?></td>
+                                <td>
+                                    <?php if (!empty($item["gambar"]) && file_exists(__DIR__ . "/../images/" . $item["gambar"])): ?>
+                                        <img src="images/<?= htmlspecialchars($item["gambar"]) ?>" alt="<?= htmlspecialchars($item["judul"]) ?>" class="thumb">
+                                    <?php else: ?>
+                                        <span class="no-img">Buku</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td><strong><?= htmlspecialchars($item["judul"]) ?></strong></td>
+                                <td><?= htmlspecialchars($item["penulis"]) ?></td>
+                                <td><?= htmlspecialchars($item["edisi"]) ?></td>
+                                <td><span class="badge-stok"><?= (int) $item["stok"] ?> eks</span></td>
+                                <td>
+                                    <div class="aksi">
+                                        <a href="crud/form.php?id=<?= (int) $item["id"] ?>" class="btn btn-edit">Update Stok / Edisi</a>
+                                        <a href="crud/delete.php?id=<?= (int) $item["id"] ?>" class="btn btn-delete" onclick="return confirm('Yakin ingin menghapus buku ini?')">Hapus</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</body>
+</html>

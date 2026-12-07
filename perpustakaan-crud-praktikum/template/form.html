@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?= $mode === "edit" ? "Update Buku" : "Tambah Buku Baru" ?> - Perpustakaan</title>
+    <style>
+        :root {
+            --bg: #f4f8fc;
+            --card: #ffffff;
+            --text: #1e3246;
+            --muted: #5c768d;
+            --primary: #3b82c4;
+            --primary-dark: #28639c;
+            --soft-pink: #e6f1fb;
+            --border: #cfe2f3;
+            --danger-bg: #ffe9ee;
+            --danger-text: #c93b5b;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: Arial, sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 28px 16px; }
+        .box {
+            max-width: 560px;
+            margin: 0 auto;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+        }
+        h1 { font-size: 20px; margin-bottom: 6px; }
+        p.sub { font-size: 13px; color: var(--muted); margin-bottom: 18px; }
+        .error {
+            background: var(--danger-bg);
+            color: var(--danger-text);
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+            font-size: 13px;
+        }
+        .form-group { margin-bottom: 14px; }
+        label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+        input[type="text"],
+        input[type="number"],
+        input[type="file"] {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 14px;
+            color: var(--text);
+            background: #fff;
+        }
+        .actions { display: flex; gap: 10px; margin-top: 18px; }
+        .btn {
+            padding: 10px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+        .btn-primary { background: var(--primary); color: #fff; }
+        .btn-primary:hover { background: var(--primary-dark); }
+        .btn-cancel { background: var(--soft-pink); color: var(--text); }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h1><?= $mode === "edit" ? "Update Data Buku" : "Tambah Buku Baru" ?></h1>
+        <p class="sub">
+            <?= $mode === "edit" ? "Perbarui jumlah stok atau ubah edisi buku." : "Isi detail buku baru untuk ditambahkan ke perpustakaan." ?>
+        </p>
+
+        <?php if (!empty($error)): ?>
+            <div class="error"><?= htmlspecialchars($error) ?></div>
+        <?php endif; ?>
+
+        <form method="POST" action="" enctype="multipart/form-data">
+            <input type="hidden" name="id" value="<?= (int) $buku["id"] ?>">
+            <input type="hidden" name="gambar_lama" value="<?= htmlspecialchars($buku["gambar"] ?? "") ?>">
+
+            <div class="form-group">
+                <label for="judul">Judul Buku</label>
+                <input type="text" id="judul" name="judul" value="<?= htmlspecialchars($buku["judul"]) ?>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="penulis">Penulis</label>
+                <input type="text" id="penulis" name="penulis" value="<?= htmlspecialchars($buku["penulis"]) ?>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="edisi">Edisi Buku</label>
+                <input type="text" id="edisi" name="edisi" placeholder="Contoh: Edisi 2 (2025)" value="<?= htmlspecialchars($buku["edisi"]) ?>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="stok">Jumlah Stok</label>
+                <input type="number" id="stok" name="stok" min="0" value="<?= (int) $buku["stok"] ?>" required>
+            </div>
+
+            <div class="form-group">
+                <label for="gambar">Sampul Buku (Opsional)</label>
+                <input type="file" id="gambar" name="gambar" accept=".jpg,.jpeg,.png,.webp">
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-primary"><?= $mode === "edit" ? "Simpan Perubahan" : "Simpan Buku" ?></button>
+                <a href="../index.php" class="btn btn-cancel">Kembali</a>
+            </div>
+        </form>
+    </div>
+</body>
+</html>
